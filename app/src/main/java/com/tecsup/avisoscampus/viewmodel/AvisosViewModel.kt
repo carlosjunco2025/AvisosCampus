@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.tecsup.avisoscampus.model.Aviso
 import com.tecsup.avisoscampus.model.OrigenAviso
 import com.tecsup.avisoscampus.repository.AvisosRepository
+import com.tecsup.avisoscampus.repository.AvisosRepositoryImpl
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,7 +23,7 @@ enum class EstadoPermiso(val etiqueta: String) {
 }
 
 class AvisosViewModel(
-    private val repository: AvisosRepository = AvisosRepository()
+    private val repository: AvisosRepository = AvisosRepositoryImpl()
 ) : ViewModel() {
 
     val avisos: StateFlow<List<Aviso>> = repository.avisos
@@ -107,5 +108,13 @@ class AvisosViewModel(
             )
             _eventos.emit(aviso)
         }
+    }
+
+    fun eliminarAviso(id: Int) {
+        repository.eliminarAviso(id)
+    }
+
+    fun limpiarHistorial() {
+        repository.limpiarHistorial()
     }
 }

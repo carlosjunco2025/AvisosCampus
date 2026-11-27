@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -37,15 +35,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tecsup.avisoscampus.notificacion.Notificador
-import com.tecsup.avisoscampus.ui.screens.PantallaGenerarAviso
-import com.tecsup.avisoscampus.ui.screens.PantallaHistorialSeccion
-import com.tecsup.avisoscampus.ui.screens.PantallaPermisos
-import com.tecsup.avisoscampus.ui.screens.PantallaReceptorAvion
-import com.tecsup.avisoscampus.ui.screens.PantallaRecordatorio
+import com.tecsup.avisoscampus.ui.screens.PantallaAjustes
+import com.tecsup.avisoscampus.ui.screens.PantallaHistorial
+import com.tecsup.avisoscampus.ui.screens.PantallaPrincipal
+import com.tecsup.avisoscampus.ui.theme.AzulProfundo
+import com.tecsup.avisoscampus.ui.theme.FondoGeneral
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
-
-private val AzulIntenso = Color(0xFF155A8A)
-private val FondoGrisClaro = Color(0xFFF5F7F9)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,7 +92,7 @@ fun PantallaAvisos(
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulIntenso,
+                    containerColor = AzulProfundo,
                     titleContentColor = Color.White
                 )
             )
@@ -110,61 +105,39 @@ fun PantallaAvisos(
                 NavigationBarItem(
                     selected = pantallaSeleccionada == 0,
                     onClick = { pantallaSeleccionada = 0 },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Permisos") },
-                    label = { Text("Permisos", fontSize = 11.sp) },
+                    icon = { Icon(Icons.Default.Home, contentDescription = "Principal") },
+                    label = { Text("Principal", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AzulIntenso,
-                        selectedTextColor = AzulIntenso,
-                        indicatorColor = Color(0xFFE3F2FD)
+                        selectedIconColor = AzulProfundo,
+                        selectedTextColor = AzulProfundo,
+                        indicatorColor = Color(0xFFE2E8F0)
                     )
                 )
                 NavigationBarItem(
                     selected = pantallaSeleccionada == 1,
                     onClick = { pantallaSeleccionada = 1 },
-                    icon = { Icon(Icons.Default.Notifications, contentDescription = "Avisos") },
-                    label = { Text("Avisos", fontSize = 11.sp) },
+                    icon = { Icon(Icons.Default.List, contentDescription = "Historial") },
+                    label = { Text("Historial", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AzulIntenso,
-                        selectedTextColor = AzulIntenso,
-                        indicatorColor = Color(0xFFE3F2FD)
+                        selectedIconColor = AzulProfundo,
+                        selectedTextColor = AzulProfundo,
+                        indicatorColor = Color(0xFFE2E8F0)
                     )
                 )
                 NavigationBarItem(
                     selected = pantallaSeleccionada == 2,
                     onClick = { pantallaSeleccionada = 2 },
-                    icon = { Icon(Icons.Default.Refresh, contentDescription = "Recordatorio") },
-                    label = { Text("Recordatorio", fontSize = 11.sp) },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = "Ajustes") },
+                    label = { Text("Ajustes", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AzulIntenso,
-                        selectedTextColor = AzulIntenso,
-                        indicatorColor = Color(0xFFE3F2FD)
-                    )
-                )
-                NavigationBarItem(
-                    selected = pantallaSeleccionada == 3,
-                    onClick = { pantallaSeleccionada = 3 },
-                    icon = { Icon(Icons.Default.Info, contentDescription = "Receptor") },
-                    label = { Text("Receptor", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AzulIntenso,
-                        selectedTextColor = AzulIntenso,
-                        indicatorColor = Color(0xFFE3F2FD)
-                    )
-                )
-                NavigationBarItem(
-                    selected = pantallaSeleccionada == 4,
-                    onClick = { pantallaSeleccionada = 4 },
-                    icon = { Icon(Icons.Default.List, contentDescription = "Historial") },
-                    label = { Text("Historial", fontSize = 11.sp) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = AzulIntenso,
-                        selectedTextColor = AzulIntenso,
-                        indicatorColor = Color(0xFFE3F2FD)
+                        selectedIconColor = AzulProfundo,
+                        selectedTextColor = AzulProfundo,
+                        indicatorColor = Color(0xFFE2E8F0)
                     )
                 )
             }
         },
-        containerColor = FondoGrisClaro,
+        containerColor = FondoGeneral,
         modifier = modifier
     ) { innerPadding ->
         Box(
@@ -173,32 +146,29 @@ fun PantallaAvisos(
                 .padding(innerPadding)
         ) {
             when (pantallaSeleccionada) {
-                0 -> PantallaPermisos(
+                0 -> PantallaPrincipal(
                     estadoPermiso = estadoPermiso,
                     mensaje = mensaje,
+                    faltan = faltan,
+                    escuchandoAvion = escuchandoAvion,
                     onPermisoRespuesta = { concedido ->
                         viewModel.permisoRespondido(concedido)
-                    }
-                )
-
-                1 -> PantallaGenerarAviso(
-                    onMostrarAvisoClick = { viewModel.avisarAhora() }
-                )
-
-                2 -> PantallaRecordatorio(
-                    faltan = faltan,
+                    },
+                    onMostrarAvisoClick = { viewModel.avisarAhora() },
                     onRecordarClick = { viewModel.recordarEn(10) },
-                    onCancelarClick = { viewModel.cancelarRecordatorio() }
-                )
-
-                3 -> PantallaReceptorAvion(
-                    escuchandoAvion = escuchandoAvion,
+                    onCancelarClick = { viewModel.cancelarRecordatorio() },
                     onCambiarEscucha = { viewModel.cambiarEscucha(it) },
                     onModoAvionCambiado = { activo -> viewModel.alCambiarModoAvion(activo) }
                 )
 
-                4 -> PantallaHistorialSeccion(
-                    avisos = avisos
+                1 -> PantallaHistorial(
+                    avisos = avisos,
+                    onEliminarAviso = { id -> viewModel.eliminarAviso(id) },
+                    onLimpiarHistorial = { viewModel.limpiarHistorial() }
+                )
+
+                2 -> PantallaAjustes(
+                    estadoPermiso = estadoPermiso
                 )
             }
         }

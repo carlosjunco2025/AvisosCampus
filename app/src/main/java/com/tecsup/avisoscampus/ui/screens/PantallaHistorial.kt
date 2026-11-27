@@ -12,8 +12,10 @@ import com.tecsup.avisoscampus.model.Aviso
 import com.tecsup.avisoscampus.ui.HistorialAvisos
 
 @Composable
-fun PantallaHistorialSeccion(
+fun PantallaHistorial(
     avisos: List<Aviso>,
+    onEliminarAviso: (Int) -> Unit,
+    onLimpiarHistorial: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -22,6 +24,10 @@ fun PantallaHistorialSeccion(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        HistorialAvisos(avisos = avisos)
+        HistorialAvisos(
+            avisos = avisos,
+            onEliminarAviso = onEliminarAviso,
+            onLimpiarHistorial = onLimpiarHistorial
+        )
     }
 }

@@ -25,6 +25,8 @@ class AvisosViewModel(
     private val repository: AvisosRepository = AvisosRepository()
 ) : ViewModel() {
 
+    val avisos: StateFlow<List<Aviso>> = repository.avisos
+
     private val _estadoPermiso = MutableStateFlow(EstadoPermiso.SIN_PEDIR)
     val estadoPermiso: StateFlow<EstadoPermiso> = _estadoPermiso.asStateFlow()
 

@@ -19,7 +19,7 @@ class AvisosRepository {
             texto = texto,
             origen = origen
         )
-        _avisos.value = _avisos.value + aviso
+        _avisos.value = listOf(aviso) + _avisos.value
         return aviso
     }
 

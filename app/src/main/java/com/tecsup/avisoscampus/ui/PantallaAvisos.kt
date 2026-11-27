@@ -3,7 +3,9 @@ package com.tecsup.avisoscampus.ui
 import android.Manifest
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -43,6 +46,7 @@ fun PantallaAvisos(
 ) {
     val context = LocalContext.current
     val estadoPermiso by viewModel.estadoPermiso.collectAsState()
+    val mensaje by viewModel.mensaje.collectAsState()
     val faltan by viewModel.faltan.collectAsState()
     val escuchandoAvion by viewModel.escuchandoAvion.collectAsState()
     val avisos by viewModel.avisos.collectAsState()
@@ -55,7 +59,10 @@ fun PantallaAvisos(
 
     LaunchedEffect(viewModel) {
         viewModel.eventos.collect { aviso ->
-            Notificador.mostrar(context, aviso)
+            val exito = Notificador.mostrar(context, aviso)
+            if (!exito) {
+                viewModel.noSePudoMostrar()
+            }
         }
     }
 
@@ -105,16 +112,59 @@ fun PantallaAvisos(
                     style = MaterialTheme.typography.titleMedium
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            viewModel.permisoRespondido(true)
-                        }
-                    }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Permitir notificaciones")
+                    Button(
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                viewModel.permisoRespondido(true)
+                            }
+                        }
+                    ) {
+                        Text("Permitir notificaciones")
+                    }
+                    Button(
+                        onClick = {
+                            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            }
+                            try {
+                                context.startActivity(intent)
+                            } catch (e: Exception) {
+                                val fallbackIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = Uri.fromParts("package", context.packageName, null)
+                                }
+                                try {
+                                    context.startActivity(fallbackIntent)
+                                } catch (_: Exception) {}
+                            }
+                        }
+                    ) {
+                        Text("Abrir ajustes")
+                    }
+                }
+            }
+        }
+
+        if (mensaje != null) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = mensaje!!,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                 }
             }
         }

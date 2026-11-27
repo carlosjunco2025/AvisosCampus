@@ -30,6 +30,9 @@ class AvisosViewModel(
     private val _estadoPermiso = MutableStateFlow(EstadoPermiso.SIN_PEDIR)
     val estadoPermiso: StateFlow<EstadoPermiso> = _estadoPermiso.asStateFlow()
 
+    private val _mensaje = MutableStateFlow<String?>(null)
+    val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
+
     private val _eventos = MutableSharedFlow<Aviso>()
     val eventos: SharedFlow<Aviso> = _eventos.asSharedFlow()
 
@@ -42,7 +45,16 @@ class AvisosViewModel(
     private var recordatorioJob: Job? = null
 
     fun permisoRespondido(concedido: Boolean) {
-        _estadoPermiso.value = if (concedido) EstadoPermiso.CONCEDIDO else EstadoPermiso.DENEGADO
+        if (concedido) {
+            _mensaje.value = null
+            _estadoPermiso.value = EstadoPermiso.CONCEDIDO
+        } else {
+            _estadoPermiso.value = EstadoPermiso.DENEGADO
+        }
+    }
+
+    fun noSePudoMostrar() {
+        _mensaje.value = "Sin permiso: el aviso se guardó en el historial, pero no se mostró"
     }
 
     fun avisarAhora() {

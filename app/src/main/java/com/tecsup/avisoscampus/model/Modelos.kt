@@ -3,7 +3,8 @@ package com.tecsup.avisoscampus.model
 enum class OrigenAviso {
     BOTON,
     ALARMA,
-    WORKER
+    WORKER,
+    RECORDATORIO
 }
 
 data class Aviso(

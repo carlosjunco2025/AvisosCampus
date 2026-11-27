@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.tecsup.avisoscampus.model.Aviso
 import com.tecsup.avisoscampus.model.OrigenAviso
 import com.tecsup.avisoscampus.repository.AvisosRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -29,6 +31,11 @@ class AvisosViewModel(
     private val _eventos = MutableSharedFlow<Aviso>()
     val eventos: SharedFlow<Aviso> = _eventos.asSharedFlow()
 
+    private val _faltan = MutableStateFlow<Int?>(null)
+    val faltan: StateFlow<Int?> = _faltan.asStateFlow()
+
+    private var recordatorioJob: Job? = null
+
     fun permisoRespondido(concedido: Boolean) {
         _estadoPermiso.value = if (concedido) EstadoPermiso.CONCEDIDO else EstadoPermiso.DENEGADO
     }
@@ -42,5 +49,30 @@ class AvisosViewModel(
             )
             _eventos.emit(aviso)
         }
+    }
+
+    fun recordarEn(segundos: Int = 10) {
+        if (recordatorioJob?.isActive == true) return
+        recordatorioJob = viewModelScope.launch {
+            try {
+                for (i in segundos downTo 1) {
+                    _faltan.value = i
+                    delay(1000)
+                }
+                val aviso = repository.registrarAviso(
+                    titulo = "Recordatorio",
+                    texto = "Revisa tu laboratorio pendiente",
+                    origen = OrigenAviso.RECORDATORIO
+                )
+                _eventos.emit(aviso)
+            } finally {
+                _faltan.value = null
+            }
+        }
+    }
+
+    fun cancelarRecordatorio() {
+        recordatorioJob?.cancel()
+        recordatorioJob = null
     }
 }

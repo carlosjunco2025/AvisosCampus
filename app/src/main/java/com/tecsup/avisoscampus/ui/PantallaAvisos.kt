@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,7 @@ fun PantallaAvisos(
 ) {
     val context = LocalContext.current
     val estadoPermiso by viewModel.estadoPermiso.collectAsState()
+    val faltan by viewModel.faltan.collectAsState()
 
     LaunchedEffect(Unit) {
         if (Notificador.tienePermiso(context)) {
@@ -104,6 +106,46 @@ fun PantallaAvisos(
                     onClick = { viewModel.avisarAhora() }
                 ) {
                     Text("Mostrar aviso")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Recordatorio",
+                    style = MaterialTheme.typography.titleLarge
+                )
+                if (faltan != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Faltan ${faltan} s",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { viewModel.recordarEn(10) },
+                        enabled = faltan == null
+                    ) {
+                        Text("Recordar en 10 s")
+                    }
+                    Button(
+                        onClick = { viewModel.cancelarRecordatorio() },
+                        enabled = faltan != null
+                    ) {
+                        Text("Cancelar")
+                    }
                 }
             }
         }

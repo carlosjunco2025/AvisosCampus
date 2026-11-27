@@ -1,6 +1,8 @@
 package com.tecsup.avisoscampus.ui
 
 import android.Manifest
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,8 +17,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,8 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tecsup.avisoscampus.notificacion.Notificador
+import com.tecsup.avisoscampus.receiver.ModoAvionReceiver
 import com.tecsup.avisoscampus.viewmodel.AvisosViewModel
 
 @Composable
@@ -36,6 +42,7 @@ fun PantallaAvisos(
     val context = LocalContext.current
     val estadoPermiso by viewModel.estadoPermiso.collectAsState()
     val faltan by viewModel.faltan.collectAsState()
+    val escuchandoAvion by viewModel.escuchandoAvion.collectAsState()
 
     LaunchedEffect(Unit) {
         if (Notificador.tienePermiso(context)) {
@@ -46,6 +53,26 @@ fun PantallaAvisos(
     LaunchedEffect(viewModel) {
         viewModel.eventos.collect { aviso ->
             Notificador.mostrar(context, aviso)
+        }
+    }
+
+    DisposableEffect(escuchandoAvion) {
+        if (escuchandoAvion) {
+            val receptor = ModoAvionReceiver { activo ->
+                viewModel.alCambiarModoAvion(activo)
+            }
+            val filter = IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+            ContextCompat.registerReceiver(
+                context,
+                receptor,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            onDispose {
+                context.unregisterReceiver(receptor)
+            }
+        } else {
+            onDispose { }
         }
     }
 
@@ -88,7 +115,7 @@ fun PantallaAvisos(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth()
@@ -110,7 +137,7 @@ fun PantallaAvisos(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth()
@@ -147,6 +174,29 @@ fun PantallaAvisos(
                         Text("Cancelar")
                     }
                 }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Escuchar el modo avión",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Switch(
+                    checked = escuchandoAvion,
+                    onCheckedChange = { viewModel.cambiarEscucha(it) }
+                )
             }
         }
     }

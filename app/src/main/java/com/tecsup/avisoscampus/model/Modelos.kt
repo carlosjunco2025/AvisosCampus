@@ -4,7 +4,8 @@ enum class OrigenAviso {
     BOTON,
     ALARMA,
     WORKER,
-    RECORDATORIO
+    RECORDATORIO,
+    MODO_AVION
 }
 
 data class Aviso(
